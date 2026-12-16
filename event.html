@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WOONG SCIENCE 설문 EVENT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0E0F12}
+a{color:#3AA0FF;text-decoration:none}a:hover{color:#7cc0ff}
+.opt{font:inherit;cursor:pointer;text-align:left;width:100%;background:#181A1F;color:#F2F3F5;border:1px solid #2E323A;border-radius:12px;padding:16px 18px;min-height:56px}
+.opt:hover{border-color:#3AA0FF}
+.cta{font:inherit;cursor:pointer;border:none;border-radius:10px;padding:16px 22px;font-size:17px;font-weight:900;background:#3AA0FF;color:#0E0F12;min-height:52px}
+.ghost{font:inherit;cursor:pointer;border:1px solid #3A3E47;border-radius:10px;padding:14px 20px;font-size:15px;font-weight:700;background:transparent;color:#C9CDD4;min-height:48px}
+.fld{font:inherit;font-size:16px;padding:12px;border-radius:8px;border:1px solid #3A3E47;background:#0E0F12;color:#FFFFFF}
+</style>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&amp;family=Noto+Sans+KR:wght@400;700&amp;display=swap" rel="stylesheet">
+</head>
+<body>
+<template id="m1">
+<div style="background:#0E0F12;color:#F2F3F5;font-family:'Noto Sans KR',sans-serif;width:100%;min-height:100vh;box-sizing:border-box;padding:40px 20px 80px">
+<div style="max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:28px">
+
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+<a href="index.html" style="color:#FFFFFF;font-size:20px;font-weight:900">WOONG <span style="color:#3AA0FF">SCIENCE</span></a>
+<div style="font-size:14px;color:#A9AEB8">{{progress}}</div>
+</div>
+
+<sc-if value="{{isIntro}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:24px;padding-top:24px">
+<div style="align-self:flex-start;background:#3AA0FF;color:#0E0F12;font-size:14px;font-weight:900;padding:6px 12px;border-radius:4px;letter-spacing:1px">설문 EVENT</div>
+<h1 style="margin:0;font-size:44px;font-weight:900;line-height:1.3;letter-spacing:-1px">이게 <span style="color:#3AA0FF">고1 시험 문제</span>라고?<br>직접 풀어보세요</h1>
+<div style="font-size:18px;color:#C9CDD4;line-height:1.7">실제 남녕고·일고 1학년 내신 기출로 내 실력을 확인해 보세요.<br>선행한 만큼 문제가 달라지고, 타이머로 풀이 시간을 잽니다. (약 5분)</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+<div style="background:#181A1F;border-radius:12px;padding:18px"><div style="color:#3AA0FF;font-weight:900;font-size:14px">STEP 1</div><div style="font-size:16px;margin-top:6px">과학 선행 정도 체크</div></div>
+<div style="background:#181A1F;border-radius:12px;padding:18px"><div style="color:#3AA0FF;font-weight:900;font-size:14px">STEP 2</div><div style="font-size:16px;margin-top:6px">실제 고1 내신 기출 풀기</div></div>
+<div style="background:#181A1F;border-radius:12px;padding:18px"><div style="color:#3AA0FF;font-weight:900;font-size:14px">STEP 3</div><div style="font-size:16px;margin-top:6px">출제 근거 확인 + 상담</div></div>
+</div>
+<button class="cta" type="button" onClick="{{start}}" style="align-self:flex-start;font-size:19px;padding:18px 32px">진단 시작하기</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isQ1}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:18px">
+<div style="font-size:14px;font-weight:700;color:#3AA0FF">질문 1</div>
+<h2 style="margin:0;font-size:30px;font-weight:900;line-height:1.4">학생은 과학을 어디까지 공부해 봤나요?</h2>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{levels}}" as="l" hint-placeholder-count="4">
+<button class="opt" type="button" onClick="{{l.pick}}">
+<div style="font-size:17px;font-weight:700">{{l.n}}. {{l.t}}</div>
+<sc-if value="{{l.hasSub}}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;color:#A9AEB8;margin-top:6px;line-height:1.7;white-space:pre-line">{{l.sub}}</div></sc-if>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isEst}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:18px">
+<div style="font-size:14px;font-weight:700;color:#3AA0FF">문제 {{probNo}} · 질문 1  |  {{prob.label}}</div>
+<h2 style="margin:0;font-size:28px;font-weight:900;line-height:1.4">이 문제를 몇 분 안에 풀 수 있을까요?</h2>
+<dc-import name="Problem" pid="{{prob.id}}" hint-size="100%,900px"></dc-import>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+<sc-for list="{{estOpts}}" as="o" hint-placeholder-count="4">
+<button class="opt" type="button" onClick="{{o.pick}}" style="text-align:center;font-size:17px;font-weight:700">{{o.n}}. {{o.t}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isSolve}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:18px">
+<div style="position:sticky;top:0;z-index:2;background:#0E0F12;padding:10px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #22252B">
+<div style="display:flex;flex-direction:column;gap:2px">
+<div style="font-size:14px;font-weight:700;color:#3AA0FF">문제 {{probNo}} · 질문 2</div>
+<div style="font-size:20px;font-weight:900">직접 풀어보세요</div>
+</div>
+<div style="display:flex;align-items:center;gap:10px;background:#181A1F;border:1px solid #3AA0FF;border-radius:12px;padding:10px 18px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3AA0FF" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2.5M9 2h6"></path></svg>
+<div style="font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:1px">{{timer}}</div>
+</div>
+</div>
+<div style="font-size:15px;color:#A9AEB8">{{prob.label}} · 예상 시간: {{estText}}</div>
+<dc-import name="Problem" pid="{{prob.id}}" hint-size="100%,900px"></dc-import>
+<div style="font-size:16px;font-weight:700">답을 고르면 타이머가 멈춥니다</div>
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px">
+<sc-for list="{{answers}}" as="a" hint-placeholder-count="5">
+<button class="opt" type="button" onClick="{{a.pick}}" style="text-align:center;font-size:20px;font-weight:900">{{a.t}}</button>
+</sc-for>
+</div>
+<button class="ghost" type="button" onClick="{{giveUp}}" style="align-self:flex-start">못 풀겠어요</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:22px">
+<div style="font-size:14px;font-weight:700;color:#3AA0FF">진단 결과</div>
+<h2 style="margin:0;font-size:30px;font-weight:900;line-height:1.4">실제 고1 내신, 지금 실력으로는 어떨까요?</h2>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{summary}}" as="s" hint-placeholder-count="2">
+<div style="background:#181A1F;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:8px">
+<div style="font-size:16px;font-weight:900">{{s.label}}</div>
+<div style="font-size:14px;color:#A9AEB8">출제 근거: {{s.src}}</div>
+<div style="display:flex;flex-wrap:wrap;gap:18px;font-size:15px"><div>예상 <b>{{s.est}}</b></div><div>실제 <b style="color:#3AA0FF">{{s.time}}</b></div><div>선택한 답 <b>{{s.pick}}</b></div></div>
+</div>
+</sc-for>
+</div>
+<div style="font-size:15px;color:#A9AEB8">정답과 풀이 전략은 상담 때 재웅T가 직접 설명해 드립니다.</div>
+<div style="border:2px solid #3AA0FF;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:10px">
+<div style="font-size:20px;font-weight:900">통합과학은 물·화·생·지를 모두 가르칠 수 있는 강사에게</div>
+<div style="font-size:15px;color:#C9CDD4;line-height:1.8">통합과학 내신은 한 과목만 잘 가르치는 학원(강사)으로는 대비할 수 없습니다. 물리를 가르치는 강사가 화학Ⅰ 중화 반응 수준의 문항까지 함께 가르칠 수 있어야 합니다. 그래서 WOONG SCIENCE는 물·화·생·지 전 영역을 한 강사가 책임지고 가르치고 학교별 출제 근거도 직접 분석합니다.</div>
+</div>
+<sc-if value="{{notSent}}" hint-placeholder-val="{{ true }}">
+<form style="background:#181A1F;border-radius:16px;padding:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+<div style="grid-column:1 / -1;font-size:20px;font-weight:900">결과 상담 신청</div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#C9CDD4">학생 이름<input class="fld" type="text"></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#C9CDD4">연락처<input class="fld" type="tel"></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#C9CDD4">진학 예정 고등학교<input class="fld" type="text"></label>
+<div style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#C9CDD4">선행 정도<div class="fld" style="color:#A9AEB8">{{levelText}}</div></div>
+<div style="grid-column:1 / -1;background:#0E0F12;border:1px solid #2E323A;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;font-size:13px;color:#A9AEB8;line-height:1.7">
+<div style="font-weight:700;color:#C9CDD4">개인정보 수집 · 이용 동의</div>
+<div>수집 항목: 학생 이름, 연락처, 학교<br>수집 목적: 수업 상담 및 안내<br>보관 기간: 상담 완료 후 파기<br>동의를 거부할 수 있으며, 거부 시 상담 신청이 제한됩니다.</div>
+<label style="display:flex;align-items:center;gap:10px;font-size:15px;color:#F2F3F5;cursor:pointer;min-height:44px"><input type="checkbox" style="width:20px;height:20px;accent-color:#3AA0FF">개인정보 수집 · 이용에 동의합니다 (필수)</label>
+</div>
+<button class="cta" type="button" onClick="{{send}}" style="grid-column:1 / -1">결과 상담 신청하기</button>
+</form>
+</sc-if>
+<sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
+<div style="background:#181A1F;border-radius:16px;padding:24px;font-size:18px;font-weight:700">신청이 접수되었습니다. 확인 후 연락드리겠습니다.</div>
+</sc-if>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<a href="tel:0647466075" class="cta" style="display:inline-block">전화 상담 064-746-6075</a>
+<button class="ghost" type="button" onClick="{{restart}}">처음부터 다시</button>
+</div>
+</div>
+</sc-if>
+
+</div>
+
+<sc-if value="{{isWarn}}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:0;z-index:10;background:rgba(0,0,0,0.75);overflow:auto;padding:24px 16px;box-sizing:border-box">
+<div role="dialog" aria-modal="true" style="max-width:720px;margin:20px auto;background:#15171B;border:1px solid #FF5A4E;border-radius:18px;padding:30px;display:flex;flex-direction:column;gap:18px">
+<div style="align-self:flex-start;background:#FF5A4E;color:#FFFFFF;font-weight:900;font-size:14px;padding:6px 12px;border-radius:4px">주의</div>
+<h2 style="margin:0;font-size:28px;font-weight:900;line-height:1.4">고1 내신에는 고3 수능·모의고사 문제가<br>변형되어 나오고 있습니다.</h2>
+<div style="font-size:16px;color:#C9CDD4;line-height:1.8">아래 두 문제를 보세요. 왼쪽은 2021학년도 수능 지구과학Ⅰ 3번, 오른쪽은 2025학년도 남녕고1 1학기 기말고사 26번입니다. 과학 선행이 전혀 없는 상태라면 상황이 많이 심각합니다. 고1 첫 시험 전까지 지금부터 제대로 준비해야 합니다.</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">
+<div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:13px;color:#A9AEB8">고3 수능 원본</div><img src="images/csat2021_earth1_3.jpg" alt="2021학년도 수능 지구과학Ⅰ 3번" style="width:100%;background:#FFFFFF;border-radius:10px"></div>
+<div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:13px;color:#A9AEB8">고1 내신 출제</div><div style="font-size:14px"><dc-import name="Problem" pid="n26" hint-size="100%,900px"></dc-import></div></div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<a href="tel:0647466075" class="cta" style="display:inline-block">지금 전화 상담 064-746-6075</a>
+<button class="ghost" type="button" onClick="{{toDone}}">상담 신청서 작성하기</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isReveal}}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:0;z-index:10;background:rgba(0,0,0,0.75);overflow:auto;padding:24px 16px;box-sizing:border-box">
+<div role="dialog" aria-modal="true" style="max-width:760px;margin:20px auto;background:#15171B;border:1px solid #3AA0FF;border-radius:18px;padding:30px;display:flex;flex-direction:column;gap:18px">
+<div style="font-size:15px;color:#A9AEB8">걸린 시간 <b style="color:#3AA0FF;font-size:20px">{{timer}}</b>  ·  예상 {{estText}}</div>
+<h2 style="margin:0;font-size:28px;font-weight:900;line-height:1.4">사실 이 문제는<br><span style="color:#3AA0FF">{{prob.src}}</span>{{prob.srcVerb}}</h2>
+<div style="font-size:16px;color:#C9CDD4;line-height:1.7">{{prob.srcNote}}</div>
+<sc-if value="{{prob.hasSrcImg}}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">
+<div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:13px;color:#A9AEB8">고3 원본 · {{prob.src}}</div><img src="{{prob.srcImg}}" alt="{{prob.src}}" style="width:100%;background:#FFFFFF;border-radius:10px"></div>
+<div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:13px;color:#A9AEB8">고1 내신 · {{prob.label}}</div><div style="font-size:14px"><dc-import name="Problem" pid="{{prob.id}}" hint-size="100%,900px"></dc-import></div></div>
+</div>
+</sc-if>
+<div style="background:#0E0F12;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px">
+<div style="font-size:19px;font-weight:900">시중 문제집만으로는 고1 내신 1등급이 어렵습니다</div>
+<div style="font-size:15px;color:#C9CDD4;line-height:1.8">실제 시험에는 고3 수능·모의고사 기출이 통합과학 수준으로 가공되어 나옵니다. 하지만 시중 통합과학 문제집에는 이 수준의 문제가 담겨 있지 않습니다. 고3 기출을 통합과학 수준으로 가공한 문제를 반드시 풀어봐야 합니다.</div>
+</div>
+<div style="border:2px solid #3AA0FF;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:8px">
+<div style="font-size:13px;font-weight:900;color:#3AA0FF;letter-spacing:1px">WOONG SCIENCE 자체 제작 교재</div>
+<div style="font-size:24px;font-weight:900">파이널 N제</div>
+<div style="font-size:15px;color:#C9CDD4;line-height:1.8">시중 문제집에도, 다른 학원에도 없는 WOONG SCIENCE만의 문제가 담긴 교재입니다. 재웅T가 고3 수능·평가원·교육청 기출을 통합과학 수준으로 직접 가공해 만들었으며, 학생들은 내신 파이널 기간에 이 교재를 풉니다.</div>
+<div style="font-size:15px;font-weight:700;color:#3AA0FF;line-height:1.7">실제 내신 시험에 적중한 문항들, 상담 때 직접 보여드리겠습니다.</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<button class="cta" type="button" onClick="{{next}}">{{nextLabel}}</button>
+<a href="tel:0647466075" class="ghost" style="display:inline-block">전화 상담</a>
+</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+</template><div data-mount="m1"></div>
+<template id="imp-Problem">
+<div style="font-family:'Noto Serif KR',serif;color:#111111;width:100%;display:flex;flex-direction:column;gap:24px;font-size:17px;line-height:1.75">
+
+<sc-if value="{{showN26}}" hint-placeholder-val="{{ true }}">
+<div style="background:#FFFFFF;border-radius:12px;padding:28px 30px;display:flex;flex-direction:column;gap:16px">
+<div><b style="font-family:'Noto Sans KR',sans-serif;font-size:19px">26.</b> 그림은 북반구 중위도 어느 해역에서 1년 동안 관측한 수온 변화를 등수온선으로 나타낸 것이다.</div>
+<img src="images/nn26_figure.png" alt="깊이 0~90m, 1~12월 등수온선 그래프" style="width:100%;max-width:470px;align-self:center;display:block">
+<div>이에 대한 설명으로 옳은 것만을 &lt;보기&gt;에서 있는 대로 고른 것은? [3.3점]</div>
+<fieldset style="margin:0;border:1px solid #111111;padding:8px 16px 12px">
+<legend style="padding:0 10px;margin:0 auto">&lt;보 기&gt;</legend>
+<div>ㄱ. 깊이 10 m에서 수온의 연교차는 10 ℃보다 작다.</div>
+<div>ㄴ. 바람의 세기는 9월이 11월보다 강하다.</div>
+<div>ㄷ. 수온 약층은 7월이 1월보다 뚜렷하게 나타난다.</div>
+</fieldset>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px">
+<div>① ㄱ</div><div>② ㄴ</div><div>③ ㄱ, ㄷ</div><div>④ ㄴ, ㄷ</div><div>⑤ ㄱ, ㄴ, ㄷ</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{showI7}}" hint-placeholder-val="{{ true }}">
+<div style="background:#FFFFFF;border-radius:12px;padding:28px 30px;display:flex;flex-direction:column;gap:16px">
+<div><b style="font-family:'Noto Sans KR',sans-serif;font-size:19px">7.</b> 그림 (가)는 어느 판의 경계 부근에 위치한 두 지점 A와 B를, (나)는 2015년부터 2023년까지 GPS를 이용하여 측정한 두 지점의 동서 방향과 남북 방향의 위치 변화를 2023년을 기준으로 나타낸 것이다.</div>
+<img src="images/ig7_figure.png" alt="(가) 판의 경계와 지점 A, B / (나) 동서·남북 방향 위치 변화 그래프" style="width:100%;max-width:640px;align-self:center;display:block">
+<div>이 자료에 대한 설명으로 옳은 것을 &lt;보기&gt;에서 있는 대로 고른 것은? [4.1점]</div>
+<fieldset style="margin:0;border:1px solid #111111;padding:8px 16px 12px">
+<legend style="padding:0 10px;margin:0 auto">&lt;보 기&gt;</legend>
+<div>ㄱ. A가 속한 판과 B가 속한 판은 서로 가까워졌다.</div>
+<div>ㄴ. 측정 기간 동안 남북 방향의 평균 이동 속력은 B가 A보다 빠르다.</div>
+<div>ㄷ. A가 속한 판과 B가 속한 판이 모두 해양판일 때, 판의 경계에서 해령이 나타날 수 있다.</div>
+<div>ㄹ. B는 북서쪽으로 이동하였다.</div>
+</fieldset>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px">
+<div>① ㄱ, ㄴ</div><div>② ㄴ, ㄷ</div><div>③ ㄷ, ㄹ</div><div>④ ㄱ, ㄷ</div><div>⑤ ㄱ, ㄹ</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{showI28}}" hint-placeholder-val="{{ true }}">
+<div style="background:#FFFFFF;border-radius:12px;padding:28px 30px;display:flex;flex-direction:column;gap:16px">
+<div><b style="font-family:'Noto Sans KR',sans-serif;font-size:19px">28.</b> 다음은 발광 다이오드(LED)를 이용한 빛의 합성에 대한 탐구 활동이다.</div>
+<div style="border:1px solid #111111;padding:14px 18px;display:flex;flex-direction:column;gap:10px">
+<div>[이론적 배경]</div>
+<div>• A~C는 빛의 삼원색 중 하나를 내는 아래의 LED를 순서 없이 나타낸 것이다.</div>
+<div style="padding-left:14px">• 갈륨(Ga)-비소(As)-인(P)을 결합한 빨간색 LED<br>&#160;&#160;갈륨(Ga)-인(P)을 결합한 초록색 LED<br>&#160;&#160;갈륨(Ga)-질소(N)를 결합한 파란색 LED</div>
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px">
+<div>• 빛의 삼원색의 합성</div>
+<img src="images/ig28_venn.png" alt="빨간색·초록색·파란색 빛의 합성 벤 다이어그램" style="width:240px;max-width:100%;display:block">
+</div>
+<div>[실험 과정]</div>
+<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 24px">
+<div style="flex:1 1 220px">(가) 그림과 같이 A~C에서 방출하는 빛이 합성되는 조명 장치를 구성한다.</div>
+<img src="images/ig28_circuit.png" alt="LED A, B(X), C(Y)가 연결된 조명 장치 회로" style="width:230px;max-width:100%;display:block">
+</div>
+<div>(나) 스위치를 닫고 조명 장치의 색을 관찰한다.</div>
+<div>(다) 스위치를 열어 A와 C의 방향을 반대로 변경한 후에 (나)를 반복한다.</div>
+<div>(라) 스위치를 다시 열어 A와 B의 방향을 반대로 변경한 후에 (나)를 반복한다.</div>
+<div>[실험 결과]</div>
+<div style="overflow-x:auto">
+<table style="width:100%;min-width:380px;border-collapse:collapse;text-align:center;font-size:16px">
+<tbody>
+<tr style="border-top:2px solid #111111;border-bottom:1px solid #111111"><td style="padding:6px;border-right:1px solid #111111">실험 과정</td><td style="padding:6px;border-right:1px solid #111111">(나)</td><td style="padding:6px;border-right:1px solid #111111">(다)</td><td style="padding:6px">(라)</td></tr>
+<tr style="border-bottom:2px solid #111111"><td style="padding:6px;border-right:1px solid #111111">조명 장치의 색</td><td style="padding:6px;border-right:1px solid #111111">자홍색</td><td style="padding:6px;border-right:1px solid #111111">㉠</td><td style="padding:6px">×</td></tr>
+</tbody>
+</table>
+</div>
+<div style="text-align:right;font-size:15px">(× : 조명 장치가 꺼짐)</div>
+</div>
+<div>이에 대한 설명으로 옳은 것만을 &lt;보기&gt;에서 있는 대로 고른 것은? [4.3점]</div>
+<fieldset style="margin:0;border:1px solid #111111;padding:8px 16px 12px">
+<legend style="padding:0 10px;margin:0 auto">&lt;보 기&gt;</legend>
+<div>ㄱ. A는 빨간색 LED이다.</div>
+<div>ㄴ. (가)에서 X와 Y는 모두 p형 반도체이다.</div>
+<div>ㄷ. (라)에서 B 대신 전지의 방향을 반대로 변경한 후에 관찰한 조명 장치의 색이 노란색이면 ㉠은 청록색이다.</div>
+</fieldset>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px">
+<div>① ㄱ</div><div>② ㄴ</div><div>③ ㄱ, ㄴ</div><div>④ ㄱ, ㄷ</div><div>⑤ ㄴ, ㄷ</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{showI27}}" hint-placeholder-val="{{ true }}">
+<div style="background:#FFFFFF;border-radius:12px;padding:28px 30px;display:flex;flex-direction:column;gap:16px">
+<div><b style="font-family:'Noto Sans KR',sans-serif;font-size:19px">27.</b> 다음은 어떤 단백질 X를 암호화하는 유전자 x에 대한 &lt;자료&gt;이다.</div>
+<div style="border:1px solid #111111;padding:14px 18px;display:flex;flex-direction:column;gap:12px">
+<div>&lt;자료&gt;</div>
+<div>◦ 다음은 정상 단백질 X의 아미노산 서열을 나타낸 것이다. (단, 유전자 x로부터 전사된 mRNA의 모든 염기가 단백질 X로 번역되었고, 이때 Ⓑ에 해당하는 코돈은 UUA이다.)</div>
+<div>– X의 아미노산 서열 : Ⓓ – Ⓑ – Ⓟ – Ⓘ – Ⓡ – Ⓚ – Ⓣ ⋯</div>
+<div>◦ 다음은 유전자 이상 p와 q로부터 번역된 단백질 P와 Q의 아미노산 서열을 나타낸 것이고, 유전자 이상 p와 q는 각각 정상 유전자 x의 DNA 염기서열이 변화한 것이다. (단, 유전자 이상 P와 Q는 각각 정상 유전자 X에서 염기 1개 결실, 새로운 염기 1개 삽입, 기존 염기가 다른 염기로 변환된 것 중 하나이다.)</div>
+<div>– P의 아미노산 서열 : Ⓓ – Ⓑ – Ⓟ – Ⓘ<br>– Q의 아미노산 서열 : Ⓓ – Ⓑ – Ⓞ – Ⓕ – Ⓓ – Ⓘ – Ⓡ ⋯</div>
+<div>◦ 유전자로부터 단백질이 합성될 때 항상 다음과 같은 &lt;공통 규칙&gt;을 따른다.</div>
+<div style="border:1px solid #111111;padding:8px 14px">&lt;공통 규칙&gt;<br>· 유전자에서 주형으로 사용된 DNA 가닥의 모든 염기가 mRNA로 전사된다.<br>· 번역은 개시코돈에서 시작하여 종결코돈에서 끝난다.</div>
+<div>◦ 코돈표 (단, 아미노산은 Ⓐ ~ Ⓣ까지 임의의 기호를 사용함.)</div>
+<div style="overflow-x:auto">
+<div style="min-width:480px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:2px solid #111111;font-size:15px;line-height:1.5">
+<div style="border-top:1px solid #111111;border-left:1px solid #111111;padding:1px 6px;text-align:center">UUU</div>
+<div style="grid-row:span 2;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓐ</div>
+<div style="border-top:1px solid #111111;border-left:1px solid #111111;padding:1px 6px;text-align:center">UCU</div>
+<div style="grid-row:span 4;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓕ</div>
+<div style="border-top:1px solid #111111;border-left:1px solid #111111;padding:1px 6px;text-align:center">UAU</div>
+<div style="grid-row:span 2;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓙ</div>
+<div style="border-top:1px solid #111111;border-left:1px solid #111111;padding:1px 6px;text-align:center">UGU</div>
+<div style="grid-row:span 2;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓠ</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">UUC</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">UCC</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">UAC</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">UGC</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">UUA</div>
+<div style="grid-row:span 2;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓑ</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">UCA</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">UAA</div>
+<div style="grid-row:span 2;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:14px;padding:2px 4px">종결코돈</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">UGA</div>
+<div style="grid-row:span 1;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:14px;padding:2px 4px">종결코돈</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">UUG</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">UCG</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">UAG</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">UGG</div>
+<div style="grid-row:span 1;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓡ</div>
+<div style="border-top:1px solid #111111;border-left:1px solid #111111;padding:1px 6px;text-align:center">CUU</div>
+<div style="grid-row:span 4;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓑ</div>
+<div style="border-top:1px solid #111111;border-left:1px solid #111111;padding:1px 6px;text-align:center">CCU</div>
+<div style="grid-row:span 4;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓖ</div>
+<div style="border-top:1px solid #111111;border-left:1px solid #111111;padding:1px 6px;text-align:center">CAU</div>
+<div style="grid-row:span 2;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓚ</div>
+<div style="border-top:1px solid #111111;border-left:1px solid #111111;padding:1px 6px;text-align:center">CGU</div>
+<div style="grid-row:span 4;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓢ</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">CUC</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">CCC</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">CAC</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">CGC</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">CUA</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">CCA</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">CAA</div>
+<div style="grid-row:span 2;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓛ</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">CGA</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">CUG</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">CCG</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">CAG</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">CGG</div>
+<div style="border-top:1px solid #111111;border-left:1px solid #111111;padding:1px 6px;text-align:center">AUU</div>
+<div style="grid-row:span 3;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓒ</div>
+<div style="border-top:1px solid #111111;border-left:1px solid #111111;padding:1px 6px;text-align:center">ACU</div>
+<div style="grid-row:span 4;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓗ</div>
+<div style="border-top:1px solid #111111;border-left:1px solid #111111;padding:1px 6px;text-align:center">AAU</div>
+<div style="grid-row:span 2;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓜ</div>
+<div style="border-top:1px solid #111111;border-left:1px solid #111111;padding:1px 6px;text-align:center">AGU</div>
+<div style="grid-row:span 2;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓕ</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">AUC</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">ACC</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">AAC</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">AGC</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">AUA</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">ACA</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">AAA</div>
+<div style="grid-row:span 2;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓝ</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">AGA</div>
+<div style="grid-row:span 2;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓢ</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">AUG</div>
+<div style="grid-row:span 1;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓓ</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">ACG</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">AAG</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">AGG</div>
+<div style="border-top:1px solid #111111;border-left:1px solid #111111;padding:1px 6px;text-align:center">GUU</div>
+<div style="grid-row:span 4;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓔ</div>
+<div style="border-top:1px solid #111111;border-left:1px solid #111111;padding:1px 6px;text-align:center">GCU</div>
+<div style="grid-row:span 4;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓘ</div>
+<div style="border-top:1px solid #111111;border-left:1px solid #111111;padding:1px 6px;text-align:center">GAU</div>
+<div style="grid-row:span 2;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓞ</div>
+<div style="border-top:1px solid #111111;border-left:1px solid #111111;padding:1px 6px;text-align:center">GGU</div>
+<div style="grid-row:span 4;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓣ</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">GUC</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">GCC</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">GAC</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">GGC</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">GUA</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">GCA</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">GAA</div>
+<div style="grid-row:span 2;border:1px solid #111111;display:flex;align-items:center;justify-content:center;font-size:18px;padding:2px 4px">Ⓟ</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">GGA</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">GUG</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">GCG</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">GAG</div>
+<div style="border-left:1px solid #111111;padding:1px 6px;text-align:center">GGG</div>
+</div>
+</div>
+</div>
+<div>이에 대한 설명으로 옳은 것만을 &lt;보기&gt;에서 있는 대로 고른 것은? (단, 제시된 내용 이외의 돌연변이는 고려하지 않는다.) [4.5점]</div>
+<fieldset style="margin:0;border:1px solid #111111;padding:8px 16px 12px">
+<legend style="padding:0 10px;margin:0 auto">&lt;보 기&gt;</legend>
+<div>ㄱ. 정상 단백질의 Ⓘ에 해당하는 코돈은 GCA이다.</div>
+<div>ㄴ. 유전자 이상 p는 새로운 자리에 UAA의 종결코돈이 생겼다.</div>
+<div>ㄷ. 유전자 이상 q는 유전자 X에 새로운 염기 1개가 삽입된 결과로 적절하다.</div>
+</fieldset>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px">
+<div>① ㄴ</div><div>② ㄷ</div><div>③ ㄱ, ㄴ</div><div>④ ㄱ, ㄷ</div><div>⑤ ㄴ, ㄷ</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+</template>
+
+<script>
+/* Tiny renderer for the WOONG SCIENCE pages: {{path}} holes, <sc-if>, <sc-for>,
+   data-for rows, onClick handlers and <dc-import name="..."> child blocks. */
+var WOONG = (function () {
+  function lookup(scope, path) {
+    path = path.trim();
+    if (path === 'true') return true;
+    if (path === 'false') return false;
+    if (/^-?\d+(\.\d+)?$/.test(path)) return Number(path);
+    var v = scope;
+    var keys = path.split('.');
+    for (var i = 0; i < keys.length; i++) {
+      if (v == null) return undefined;
+      v = v[keys[i]];
+    }
+    return v;
+  }
+  var WHOLE = /^\s*\{\{([^}]+)\}\}\s*$/;
+  function hole(scope, str) {
+    var m = WHOLE.exec(str || '');
+    return m ? lookup(scope, m[1]) : str;
+  }
+  function interp(scope, str) {
+    return str.replace(/\{\{([^}]+)\}\}/g, function (_, p) {
+      var v = lookup(scope, p);
+      return v == null ? '' : String(v);
+    });
+  }
+  function child(scope, extra) {
+    var s = Object.create(scope);
+    for (var k in extra) s[k] = extra[k];
+    return s;
+  }
+  function procChildren(node, scope, out) {
+    for (var c = node.firstChild; c; c = c.nextSibling) proc(c, scope, out);
+  }
+  function proc(node, scope, out) {
+    if (node.nodeType === 3) {
+      out.appendChild(document.createTextNode(interp(scope, node.nodeValue)));
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    var tag = node.tagName.toLowerCase();
+    if (tag === 'sc-if') {
+      if (hole(scope, node.getAttribute('value'))) procChildren(node, scope, out);
+      return;
+    }
+    if (tag === 'sc-for') {
+      var list = hole(scope, node.getAttribute('list')) || [];
+      var as = node.getAttribute('as');
+      list.forEach(function (item, i) {
+        var e = {}; e[as] = item; e.$index = i;
+        procChildren(node, child(scope, e), out);
+      });
+      return;
+    }
+    if (tag === 'dc-import') {
+      var name = node.getAttribute('name');
+      var props = {};
+      for (var a = 0; a < node.attributes.length; a++) {
+        var at = node.attributes[a];
+        if (at.name === 'name' || at.name.indexOf('hint-') === 0) continue;
+        props[at.name.replace(/-([a-z])/g, function (_, ch) { return ch.toUpperCase(); })] = hole(scope, at.value);
+      }
+      var Cls = WOONG.imports[name];
+      var tpl = document.getElementById('imp-' + name);
+      var inst = new Cls(props);
+      procChildren(tpl.content, inst.renderVals(), out);
+      return;
+    }
+    if (node.hasAttribute && node.hasAttribute('data-for')) {
+      var rows = lookup(scope, node.getAttribute('data-for')) || [];
+      var as2 = node.getAttribute('data-as');
+      var clone = node.cloneNode(true);
+      clone.removeAttribute('data-for');
+      clone.removeAttribute('data-as');
+      rows.forEach(function (item, i) {
+        var e = {}; e[as2] = item; e.$index = i;
+        proc(clone, child(scope, e), out);
+      });
+      return;
+    }
+    var el = document.createElement(tag);
+    for (var j = 0; j < node.attributes.length; j++) {
+      var att = node.attributes[j];
+      var nm = att.name;
+      if (nm.indexOf('hint-') === 0) continue;
+      if (nm.length > 2 && nm.indexOf('on') === 0) {
+        var fn = hole(scope, att.value);
+        if (typeof fn === 'function') el.addEventListener(nm.slice(2), fn);
+        continue;
+      }
+      el.setAttribute(nm, interp(scope, att.value));
+    }
+    var src = tag === 'template' ? node.content : node;
+    procChildren(src, scope, el);
+    out.appendChild(el);
+  }
+  function DCLogic(props) { this.props = props || {}; this.state = {}; }
+  DCLogic.prototype.setState = function (o) {
+    for (var k in o) this.state[k] = o[k];
+    if (this.__render) this.__render();
+  };
+  DCLogic.prototype.forceUpdate = function () { if (this.__render) this.__render(); };
+  function mountPage(Cls) {
+    var inst = new Cls({});
+    var mounts = Array.prototype.slice.call(document.querySelectorAll('[data-mount]'));
+    inst.__render = function () {
+      var vals = inst.renderVals();
+      mounts.forEach(function (m) {
+        var frag = document.createDocumentFragment();
+        procChildren(document.getElementById(m.getAttribute('data-mount')).content, vals, frag);
+        m.replaceChildren(frag);
+      });
+    };
+    inst.__render();
+    if (inst.componentDidMount) inst.componentDidMount();
+  }
+  return { DCLogic: DCLogic, mountPage: mountPage, imports: {} };
+})();
+var DCLogic = WOONG.DCLogic;
+
+
+class Problem extends DCLogic {
+  renderVals() {
+    const pid = this.props.pid ?? 'all';
+    const on = (k) => pid === 'all' || pid === k;
+    return { showN26: on('n26'), showI7: on('i7'), showI28: on('i28'), showI27: on('i27') };
+  }
+}
+
+WOONG.imports.Problem = Problem;
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { step: 'intro', level: 0, track: '', pi: 0, sec: 0, running: false, est: [], times: [], picks: [], sent: false };
+  }
+  componentDidMount() {
+    this.iv = setInterval(() => { if (this.state.running) this.setState({ sec: this.state.sec + 1 }); }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this.iv); }
+  fmt(s) { const m = Math.floor(s / 60), r = s % 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; }
+  renderVals() {
+    const st = this.state;
+    const D = {
+      B: { est: ['1분 이내', '1분 ~ 2분', '2분 초과', '아예 못 풂'], probs: [
+        { id: 'n26', label: '2025학년도 남녕고1 1학기 기말고사 26번', src: '2021학년도 고3 수능 지구과학Ⅰ', srcVerb: '에 출제된 문항입니다.', hasSrcImg: true, srcImg: 'images/csat2021_earth1_3.jpg', srcNote: '2021학년도 수능 지구과학Ⅰ 3번 문항이 거의 그대로 고1 기말고사에 나왔습니다.' },
+        { id: 'i7', label: '2026학년도 일고1 1학기 기말고사 7번', src: '2025학년도 고3 7월 모의고사 지구과학Ⅰ 4번', srcVerb: '을 변형한 문항입니다.', hasSrcImg: true, srcImg: 'images/mock2025_jul_earth1_4.jpg', srcNote: '고3 모의고사 문항의 자료와 보기를 바꿔 고1 기말고사에 출제했습니다.' } ] },
+      C: { est: ['3분 이내', '3분 ~ 5분', '5분 초과', '아예 못 풂'], probs: [
+        { id: 'i28', label: '2025학년도 일고1 1학기 중간고사 28번', src: '2020학년도 고3 6월 모의평가 물리학Ⅰ 10번', srcVerb: '에 출제된 문항입니다.', hasSrcImg: true, srcImg: 'images/mock2020_jun_physics1_10.jpg', srcNote: '평가원 모의평가 물리학Ⅰ 문항이 고1 중간고사에 출제되었습니다.' },
+        { id: 'i27', label: '2026학년도 일고1 1학기 기말고사 27번', src: '수능 생명과학Ⅱ 코돈 추론 유형', srcVerb: '을 변형한 문항입니다.', hasSrcImg: false, srcImg: '', srcNote: '2027학년도 수능 생명과학Ⅱ 선택자는 7,075명뿐입니다. 많은 학생이 피하는 고난도 선택 과목의 유형이 고1 기말고사 최고난도 문항으로 나왔습니다. 시중 문제집 풀이만으로는 풀 수 없는 문제입니다.' } ] }
+    };
+    const levelTexts = ['아예 안 했다', '고1 통합과학만 했다', '고2 물리학·화학·생명과학·지구과학까지 했다', '고2·3 진로 선택 과목까지 했다'];
+    const set = D[st.track] || D.B;
+    const prob = set.probs[st.pi] || set.probs[0];
+    const last = st.pi >= set.probs.length - 1;
+    const steps = { intro: 0, q1: 1, warn: 1, est: 2, solve: 2, reveal: 2, done: 3 };
+    const finish = (pick) => {
+      const times = st.times.slice(); times[st.pi] = st.sec;
+      const picks = st.picks.slice(); picks[st.pi] = pick;
+      this.setState({ running: false, times, picks, step: 'reveal' });
+    };
+    return {
+      isIntro: st.step === 'intro', isQ1: st.step === 'q1', isWarn: st.step === 'warn', isEst: st.step === 'est',
+      isSolve: st.step === 'solve', isReveal: st.step === 'reveal', isDone: st.step === 'done',
+      progress: ['설문 EVENT', '1 / 3 · 선행 정도', '2 / 3 · 기출 진단', '3 / 3 · 결과'][steps[st.step]],
+      start: () => this.setState({ step: 'q1' }),
+      levels: [
+        { n: 1, t: '아예 안 했다', hasSub: false, sub: '' },
+        { n: 2, t: '고1 통합과학만 했다', hasSub: false, sub: '' },
+        { n: 3, t: '고2 물리학 · 화학 · 생명과학 · 지구과학까지 했다', hasSub: true, sub: '이전 교육과정 기준 물리학Ⅰ · 화학Ⅰ · 생명과학Ⅰ · 지구과학Ⅰ' },
+        { n: 4, t: '고2 · 3 진로 선택 과목까지 했다', hasSub: true, sub: '이전 교육과정 기준 물리학Ⅱ · 화학Ⅱ · 생명과학Ⅱ · 지구과학Ⅱ\n물리학: 역학과 에너지, 전자기와 양자 · 화학: 물질과 에너지, 화학 반응의 세계\n생명과학: 세포와 물질대사, 생물의 유전 · 지구과학: 지구시스템과학, 행성우주과학' }
+      ].map((l, i) => ({ ...l, pick: () => this.setState({ level: i, track: i === 0 ? '' : (i === 1 ? 'B' : 'C'), pi: 0, est: [], times: [], picks: [], step: i === 0 ? 'warn' : 'est' }) })),
+      prob, probNo: st.pi + 1,
+      estOpts: set.est.map((t, i) => ({ n: i + 1, t, pick: () => { const est = st.est.slice(); est[st.pi] = t; this.setState({ est, sec: 0, running: true, step: 'solve' }); } })),
+      estText: st.est[st.pi] || '-',
+      timer: this.fmt(st.sec),
+      answers: ['①', '②', '③', '④', '⑤'].map((t) => ({ t, pick: () => finish(t) })),
+      giveUp: () => finish('못 풂'),
+      next: () => last ? this.setState({ step: 'done' }) : this.setState({ pi: st.pi + 1, sec: 0, step: 'est' }),
+      nextLabel: last ? '진단 결과 보기' : '다음 문제 풀기',
+      summary: st.track ? set.probs.map((p, i) => ({ label: p.label, src: p.src, est: st.est[i] || '-', time: st.times[i] == null ? '-' : this.fmt(st.times[i]), pick: st.picks[i] || '-' })) : [],
+      levelText: levelTexts[st.level],
+      toDone: () => this.setState({ step: 'done' }),
+      send: () => this.setState({ sent: true }),
+      sent: st.sent, notSent: !st.sent,
+      restart: () => this.setState({ step: 'intro', level: 0, track: '', pi: 0, sec: 0, running: false, est: [], times: [], picks: [], sent: false })
+    };
+  }
+}
+
+WOONG.mountPage(Component);
+
+</script>
+</body>
+</html>
